@@ -13,7 +13,7 @@ class TestMe:
     @staticmethod
     def take_five():
         """Return the value expected by the demo test."""
-        return 4
+        return 5
 
     @staticmethod
     def port():
