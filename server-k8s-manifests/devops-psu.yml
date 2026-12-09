@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devops-psu
+  namespace: devops-psu
+  labels:
+    app: devops-psu
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: devops-psu
+  template:
+    metadata:
+      labels:
+        app: devops-psu
+      annotations:
+        release-date: "local"
+    spec:
+      containers:
+        - name: server
+          image: devops-psu:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-devops
+  namespace: devops-psu
+spec:
+  type: LoadBalancer
+  selector:
+    app: devops-psu
+  ports:
+    - name: http
+      port: 12345
+      targetPort: http

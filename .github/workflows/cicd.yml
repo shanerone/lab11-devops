@@ -1,0 +1,47 @@
+name: Lint, test and build
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: pylint server/application.py
+
+  unit-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest --junitxml=junit/test-results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-results
+          path: junit/test-results.xml
+
+  build-test:
+    needs: [lint, unit-tests]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t devops-psu:test ./server
+      - run: docker run -d --name lab11-test -p 127.0.0.1:8000:8000 devops-psu:test
+      - run: curl --fail --silent --show-error --retry 12 --retry-connrefused http://127.0.0.1:8000/ | grep -F 'Hello, v'
+      - if: always()
+        run: docker logs lab11-test 2>/dev/null || true
