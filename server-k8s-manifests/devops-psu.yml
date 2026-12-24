@@ -15,11 +15,11 @@ spec:
       labels:
         app: devops-psu
       annotations:
-        release-date: "local"
+        release-date: "31d408bbb818771279dbd8c4bd9f232c0e3011c5-51646689289-2"
     spec:
       containers:
         - name: server
-          image: devops-psu:local
+          image: shanerone/devops-psu@sha256:84e1d84f319db6f5a4f49bce5b3e41ea0d0f0780c0375b1884e31b979af1ccf5
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
